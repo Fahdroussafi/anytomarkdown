@@ -1,0 +1,68 @@
+name: Test & Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  test-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Prepare deployment archive
+        run: |
+          tar -czf /tmp/deploy.tar.gz \
+            src \
+            test \
+            scripts \
+            deploy \
+            package.json \
+            package-lock.json
+
+      - name: Deploy to VPS over SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          scp -i ~/.ssh/deploy_key /tmp/deploy.tar.gz "${VPS_USER}@${VPS_HOST}:/tmp/deploy.tar.gz"
+          ssh -i ~/.ssh/deploy_key "${VPS_USER}@${VPS_HOST}" bash -s <<'EOF'
+            set -euo pipefail
+            cd /opt/flipkit
+            tar -xzf /tmp/deploy.tar.gz -C /opt/flipkit
+            rm -f /tmp/deploy.tar.gz
+            npm ci --omit=dev --no-audit --no-fund
+            sudo systemctl restart flipkit.service
+            for i in 1 2 3 4 5 6 7 8 9 10; do
+              if curl -sf http://127.0.0.1:8055/health >/dev/null; then
+                echo "DEPLOY_HEALTH_OK"
+                exit 0
+              fi
+              sleep 1
+            done
+            echo "HEALTH_CHECK_FAILED" >&2
+            exit 1
+          EOF

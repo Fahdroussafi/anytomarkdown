@@ -1,0 +1,30 @@
+[Unit]
+Description=FlipKit Hybrid File Converter SaaS
+After=network.target
+
+[Service]
+Type=simple
+User=opc
+WorkingDirectory=/opt/flipkit
+Environment=HOME=/tmp
+EnvironmentFile=-/opt/flipkit/.env
+ExecStart=/usr/bin/node /opt/flipkit/src/server.js
+Restart=always
+RestartSec=3
+Nice=10
+MemoryMax=2G
+CPUQuota=150%
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/flipkit/data
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
