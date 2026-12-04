@@ -1635,6 +1635,7 @@ open("clip.mp3", "wb").write(r.content)</code></pre>
         <li><a href="/terms">Terms of Service</a> — usage limits, billing, upgrade/downgrade rules</li>
         <li><a href="/refund-policy">Refund &amp; Cancellation Policy</a> — 7-day refund eligibility and auto-billing controls</li>
         <li><a href="/api-docs">Developer REST API Docs</a> &bull; <a href="/pricing">Pricing</a> &bull; <a href="/contact">Contact Support</a></li>
+        <li><a href="https://github.com/Fahdroussafi/anytomarkdown" target="_blank" rel="noopener noreferrer">Source Code on GitHub</a></li>
       </ul>`;
     return reply.type('text/html; charset=utf-8').send(
       renderProsePage({
