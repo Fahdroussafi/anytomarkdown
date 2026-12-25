@@ -114,7 +114,7 @@ describe('AnyToMarkdown end-to-end smoke suite', () => {
     assert.ok(xml.includes('/compress-pdf'));
     assert.ok(xml.includes('/sign-pdf'));
 
-    for (const vendor of ['/vendor/fflate.js', '/vendor/pdf-lib.js', '/vendor/js-yaml.js', '/vendor/marked.js']) {
+    for (const vendor of ['/vendor/fflate.js', '/vendor/pdf-lib.js', '/vendor/js-yaml.js', '/vendor/marked.js', '/favicon.ico', '/favicon.svg', '/favicon-48x48.png', '/favicon-96x96.png', '/apple-touch-icon.png']) {
       const res = await fetch(`${baseUrl}${vendor}`);
       assert.equal(res.status, 200, `Vendor missing: ${vendor}`);
     }
